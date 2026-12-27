@@ -1,0 +1,11 @@
+CREATE DATABASE IF NOT EXISTS helpdesk;
+USE helpdesk;
+CREATE TABLE users (id INT AUTO_INCREMENT PRIMARY KEY, username VARCHAR(50) UNIQUE, password CHAR(64), role VARCHAR(10));
+CREATE TABLE tickets (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT, title VARCHAR(150), status VARCHAR(10));
+CREATE TABLE replies (id INT AUTO_INCREMENT PRIMARY KEY, ticket_id INT, user_id INT, body TEXT);
+INSERT INTO users VALUES (1,'admin',SHA2('S3cretAdmin!',256),'admin'),(2,'user',SHA2('password123',256),'user');
+INSERT INTO tickets VALUES (1,2,'VPN keeps disconnecting','open'),(2,2,'Printer on floor 2','closed'),(3,1,'Internal: rotate backup keys','open');
+CREATE USER IF NOT EXISTS 'help'@'%' IDENTIFIED BY 'help';
+CREATE USER IF NOT EXISTS 'help'@'localhost' IDENTIFIED BY 'help';
+GRANT SELECT, INSERT ON helpdesk.* TO 'help'@'%';
+GRANT SELECT, INSERT ON helpdesk.* TO 'help'@'localhost';

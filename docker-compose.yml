@@ -1,0 +1,22 @@
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+    volumes: ["./db.sql:/docker-entrypoint-initdb.d/db.sql:ro"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+  vulnerable:
+    build: .
+    ports: ["127.0.0.1:8080:80"]
+    volumes: ["./vulnerable:/var/www/html:ro"]
+    environment: {DB_HOST: db}
+    depends_on: {db: {condition: service_healthy}}
+  fixed:
+    build: .
+    ports: ["127.0.0.1:8081:80"]
+    volumes: ["./fixed:/var/www/html:ro"]
+    environment: {DB_HOST: db}
+    depends_on: {db: {condition: service_healthy}}
